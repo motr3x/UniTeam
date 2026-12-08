@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  backend:
+    build: 
+      context: ./backend
+    container_name: uniteam-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Монтируем файл базы данных, чтобы данные не терялись при перезапуске контейнера
+      - ./backend/uniteam.db:/app/uniteam.db
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Браузер пользователя будет стучаться на localhost:8000
+        - VITE_API_URL=http://localhost:8000
+    container_name: uniteam-frontend
+    ports:
+      - "8085:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
